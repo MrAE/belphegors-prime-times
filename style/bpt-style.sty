@@ -1,0 +1,639 @@
+%%======================================================================
+%% bpt-style.sty  —  Belphegor's Prime Times  Newspaper Style
+%%
+%%  Usage (in your .tex file):
+%%    \usepackage{bpt-style}                        % cream paper, system fonts
+%%    \usepackage[newsiefonts]{bpt-style}           % cream paper, newsie fonts
+%%    \usepackage[greypaper]{bpt-style}             % grey paper, age lines + coffee
+%%    \usepackage[greypaper,newsiefonts]{bpt-style} % both combined
+%%    \usepackage[nobackground]{bpt-style}          % white page, no paper texture:
+%%                                                  % cheap, ink-friendly printing
+%%
+%%  Requires: XeLaTeX
+%%
+%%  Font priority (newsiefonts option):
+%%    masthead : UnifrakturMaguntia → IM Fell English → Libre Baskerville
+%%               → \rmfamily\bfseries
+%%    headlines: Playfair Display   → Libre Baskerville → \rmfamily\bfseries
+%%    body     : EB Garamond → Palatino Linotype → Palatino → default
+%%
+%%  Install any of the above from your TeX distribution or system to
+%%  activate them; missing fonts fall through silently.
+%%======================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bpt-style}
+  [2026/10/27 v1.2 Belphegor's Prime Times newspaper style]
+
+%%─────────────────────────────── Options ──────────────────────────────
+\newif\if@bptnewsie
+\@bptnewsiefalse
+\DeclareOption{newsiefonts}{\@bptnewsietrue}
+\newif\if@bptgreypaper
+\@bptgreypaperfalse
+\DeclareOption{greypaper}{\@bptgreypapertrue}
+\newif\if@bptnobg
+\@bptnobgfalse
+\DeclareOption{nobackground}{\@bptnobgtrue}   % print-friendly: no paper texture
+\ProcessOptions\relax
+
+%%─────────────────────────────── Core packages ─────────────────────────
+\RequirePackage{fontspec}           % XeLaTeX font loading
+\RequirePackage[
+    letterpaper,
+    top    = 1.80cm,
+    bottom = 1.80cm,
+    left   = 1.40cm,
+    right  = 1.40cm,
+]{geometry}
+
+%%─────────────────────────────── Global tolerance ──────────────────────
+%% Sub-1pt overflows from \rule{\linewidth}{} boxing are imperceptible;
+%% set \hfuzz in \AtBeginDocument so it outlasts any class-level resets.
+\AtBeginDocument{\hfuzz=1.5pt}
+\RequirePackage{multicol}           % three-column layout
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\usetikzlibrary{calendar}          % for \pgfcalendardatetojulian
+\RequirePackage{eso-pic}            % per-page background hook
+\RequirePackage{graphicx}
+\RequirePackage{microtype}          % character protrusion (XeLaTeX subset)
+\RequirePackage{lettrine}           % drop capitals
+\RequirePackage{etoolbox}           % \ifblank
+\RequirePackage{calc}
+\RequirePackage{ragged2e}
+\RequirePackage[nolinks]{qrcode}    % QR code generation (links added per code via \href)
+
+%%─────────────────────────────── Colours ───────────────────────────────
+%%  Shared by both palettes
+\definecolor{bpt@ink}    {RGB}{ 18, 16, 12}  % rich black (text + heavy rules)
+\definecolor{bpt@accent} {RGB}{140, 20, 20}  % deep red (for editorial use)
+
+%%  Palette A — warm cream (default)
+\definecolor{bpt@paper@A}{RGB}{240,233,208}  % aged newsprint cream
+\definecolor{bpt@rule@A} {RGB}{110, 98, 80}  % warm mid-tone rules
+
+%%  Palette B — cool grey  [greypaper option]
+\definecolor{bpt@paper@B}{RGB}{210,211,213}  % cool light grey
+\definecolor{bpt@rule@B} {RGB}{ 95, 95, 95}  % neutral grey rules
+\definecolor{bpt@coffee} {RGB}{108, 68, 28}  % dried-coffee brown
+
+%%  Active palette aliases — defaults to A; overridden below if [greypaper]
+\colorlet{bpt@paper}{bpt@paper@A}
+\colorlet{bpt@rule} {bpt@rule@A}
+
+\if@bptgreypaper
+  \colorlet{bpt@paper}{bpt@paper@B}
+  \colorlet{bpt@rule} {bpt@rule@B}
+\fi
+\if@bptnobg
+  \colorlet{bpt@paper}{white}   % text on black banners becomes white
+\fi
+
+%%─────────────────────────────── Font hooks ────────────────────────────
+%%
+%% \bpt@mastheadfont — applied to the paper name in the masthead
+%% \bpt@headlinefont — applied to all article headlines
+%%
+%% Both default to \rmfamily\bfseries so the document compiles cleanly
+%% on any system.  The [newsiefonts] option replaces them with more
+%% characterful fonts when they can be found.
+
+\newcommand{\bpt@mastheadfont}{\rmfamily\bfseries}
+\newcommand{\bpt@headlinefont}{\rmfamily\bfseries}
+
+\if@bptnewsie
+
+  %%── Body font ─────────────────────────────────────────────────────
+  \IfFontExistsTF{EB Garamond}{%
+    \setmainfont[Ligatures=TeX]{EB Garamond}%
+  }{%
+    \IfFontExistsTF{Palatino Linotype}{%
+      \setmainfont[Ligatures=TeX]{Palatino Linotype}%
+    }{%
+      \IfFontExistsTF{Palatino}{%
+        \setmainfont[Ligatures=TeX]{Palatino}%
+      }{}%
+    }%
+  }%
+
+  %%── Masthead: blackletter → old-style → bold roman ───────────────
+  \IfFontExistsTF{UnifrakturMaguntia}{%
+    \newfontfamily\bpt@mhfam{UnifrakturMaguntia}%
+    \renewcommand{\bpt@mastheadfont}{\bpt@mhfam}%
+  }{%
+    \IfFontExistsTF{IM Fell English}{%
+      \newfontfamily\bpt@mhfam[Ligatures=TeX]{IM Fell English}%
+      \renewcommand{\bpt@mastheadfont}{\bpt@mhfam\bfseries}%
+    }{%
+      \IfFontExistsTF{Libre Baskerville}{%
+        \newfontfamily\bpt@mhfam[Ligatures=TeX]{Libre Baskerville}%
+        \renewcommand{\bpt@mastheadfont}{\bpt@mhfam\bfseries}%
+      }{}%  else: keep \rmfamily\bfseries default
+    }%
+  }%
+
+  %%── Headline font: display serif → bold roman ────────────────────
+  \IfFontExistsTF{Playfair Display}{%
+    \newfontfamily\bpt@hlfam[Ligatures=TeX]{Playfair Display}%
+    \renewcommand{\bpt@headlinefont}{\bpt@hlfam\bfseries}%
+  }{%
+    \IfFontExistsTF{Libre Baskerville}{%
+      \newfontfamily\bpt@hlfam[Ligatures=TeX]{Libre Baskerville}%
+      \renewcommand{\bpt@headlinefont}{\bpt@hlfam\bfseries}%
+    }{}%  else: keep default
+  }%
+
+\fi  % end \if@bptnewsie
+
+%%─────────────────────────────── Multicol configuration ────────────────
+\setlength{\columnsep}{0.90cm}
+\setlength{\columnseprule}{0.35pt}
+\def\columnseprulecolor{\color{bpt@rule}}
+
+%%─────────────────────────────── Global ink colour ─────────────────────
+\AtBeginDocument{\color{bpt@ink}}
+
+%%─────────────────────────────── Paper background ──────────────────────
+%%
+%%  The background is a pre-rendered PDF included on every page via eso-pic.
+%%  This is unconditionally reliable across all pages — no TikZ-in-shipout
+%%  coordination, no aux-file round-trips.
+%%
+%%  Background source files:   bpt-bg-cream.tex   bpt-bg-grey.tex
+%%  Compile them first with:   xelatex bpt-bg-cream.tex
+%%                             xelatex bpt-bg-grey.tex
+%%  (The Makefile handles this automatically as prerequisites.)
+%%
+%%  \bpt@bgfile selects the active background.  Override it before
+%%  \begin{document} to use any PDF as the background:
+%%    \renewcommand{\bpt@bgfile}{my-custom-background}
+
+\if@bptgreypaper
+  \newcommand{\bpt@bgfile}{bpt-bg-grey}
+\else
+  \newcommand{\bpt@bgfile}{bpt-bg-cream}
+\fi
+
+%%  Logo file (no extension — graphicx infers it).
+%%  Override before \begin{document} to use a different logo:
+%%    \renewcommand{\bpt@logofile}{my-logo}
+%%  Supply bpt-logo-grey.png alongside bpt-logo-cream.png for the grey palette.
+\if@bptnobg
+  \newcommand{\bpt@logofile}{bpt-logo-print}   % logo with its cream backdrop made white
+\else
+  \if@bptgreypaper
+    \newcommand{\bpt@logofile}{bpt-logo-cream}   % swap to bpt-logo-grey when available
+  \else
+    \newcommand{\bpt@logofile}{bpt-logo-cream}
+  \fi
+\fi
+
+\newcommand{\bpt@inittexture}{%
+  \AddToShipoutPictureBG{%
+    \includegraphics[width=\paperwidth,height=\paperheight]{\bpt@bgfile}%
+  }%
+}
+\if@bptnobg\else\bpt@inittexture\fi
+
+%%═══════════════════════════════════════════════════════════════════════
+%%  PUBLIC API
+%%═══════════════════════════════════════════════════════════════════════
+
+%%─────────────────────────── Tagline cycling ──────────────────────────
+%%
+%%  Six taglines, cycled by publication week.
+%%  Week index  =  floor(JulianDay / 7) mod 6
+%%
+%%  Usage:
+%%    \BPTtagline[YYYY-MM-DD]   — select by publication date
+%%    \BPTtagline               — falls back to tagline 0
+%%
+\newcount\bpt@jd    % Julian-day scratch register
+\newcount\bpt@tidx  % tagline-index scratch register
+
+\newcommand{\bpt@taglinetext}[1]{%  #1 = 0-based index (0–5)
+  \ifcase#1%
+    The idea was free. The labour is yours.\or   % 0
+    Invention's silent patron.\or                % 1
+    Every eureka has a demonic sponsor.\or       % 2
+    Your best ideas, our worst intentions.\or    % 3
+    Proof by diabolical construction.\or         % 4
+    The prime mover of brilliant ideas.%         % 5
+  \fi
+}
+
+\newcommand{\BPTtagline}[1][]{%
+  \ifblank{#1}{%
+    \bpt@taglinetext{0}%
+  }{%
+    \pgfcalendardatetojulian{#1}{\bpt@jd}%
+    %% Use TeX register \divide (truncates toward zero) rather than \numexpr
+    %% (which rounds to nearest).  For JDNs where (JDN mod 7) >= 4 the
+    %% rounding flips the week number up by 1, making the modulo-6 result
+    %% negative — \ifcase then falls through silently and the tagline vanishes.
+    %%   bpt@tidx = floor(JDN / 7)          — week number
+    %%   bpt@jd   = 6 * floor(week / 6)     — scratch for subtraction
+    %%   bpt@tidx = week mod 6  in [0, 5]   — tagline selector
+    \bpt@tidx=\bpt@jd
+    \divide\bpt@tidx by 7%
+    \bpt@jd=\bpt@tidx
+    \divide\bpt@jd by 6%
+    \multiply\bpt@jd by 6%
+    \advance\bpt@tidx by -\bpt@jd
+    \bpt@taglinetext{\the\bpt@tidx}%
+  }%
+}
+
+%%──────────────────────── \BPTpaperqr ──────────────────────────────────
+%%
+%%  \BPTpaperqr[size]{url}{caption}
+%%
+%%  An in-column (or in-masthead) QR code block.
+%%    size    — QR module height; default 2.0cm.  Adjust freely.
+%%    url     — the DOI or paper URL encoded in the QR code
+%%    caption — printed below the code in footnotesize italics
+%%
+%%  Examples:
+%%    %% In a column — half width, centred:
+%%    \begin{center}
+%%      \BPTpaperqr{https://doi.org/10.1007/s11222-025-10753-0}%
+%%                 {Newman (2026) · doi:10.1007/s11222-025-10753-0}
+%%    \end{center}
+%%
+%%    %% Tiny version for the masthead sidebar:
+%%    \BPTpaperqr[1.1cm]{https://doi.org/10.1007/s11222-025-10753-0}%
+%%                       {Scan for paper}
+%%
+%%  The QR code is rendered in bpt@ink on a transparent background.
+%%  The qrcode package option [nolinks] avoids requiring hyperref.
+%%
+\newcommand{\BPTpaperqr}[3][2.0cm]{%   #1=size  #2=url  #3=caption
+  \vspace{3pt}%
+  {\centering
+   \begingroup
+     \color{bpt@ink}%
+     \qrcode[height=#1]{#2}%
+   \endgroup
+   \par\vspace{2pt}%
+   {\footnotesize\itshape\color{bpt@rule} #3}\par}%
+  \vspace{3pt}%
+}
+
+%%──────────────────────────── \BPTmasthead ─────────────────────────────
+%%
+%%  \BPTmasthead[YYYY-MM-DD]{volume}{issue}{date}{price}
+%%  \BPTmasthead[YYYY-MM-DD]{volume}{issue}{date}{price}[QR-url]
+%%
+%%  #1 (optional) : ISO publication date → selects rotating tagline
+%%                  via  floor(JulianDay/7) mod 6.  Omit for tagline 0.
+%%  #2 : volume number
+%%  #3 : issue number
+%%  #4 : date display string, e.g. "Thursday, 6 June 2025"
+%%  #5 : price string, e.g. "\$0.00"
+%%  #6 (optional) : DOI/URL to encode as a small QR code in the right
+%%                  sidebar.  Omit (or leave empty) for the text blurb.
+%%
+%%  Examples:
+%%    %% No QR code — show establishment text in sidebar:
+%%    \BPTmasthead[2025-06-06]{1}{1}{Thursday, 6 June 2025}{\$0.00}
+%%
+%%    %% With QR code — paper DOI in sidebar:
+%%    \BPTmasthead[2026-10-26]{1}{3}{Monday, 26 October 2026}{\$0.00}%
+%%               [https://doi.org/10.1007/s11222-025-10753-0]
+%%
+%%  To add a real logo, replace the TikZ block in the left minipage with:
+%%    \includegraphics[width=2.4cm,height=1.5cm]{your-logo}
+%%
+\newcommand{\BPTmasthead}[5][]{%
+  %% Peek at the next token: if it is '[' consume the QR url, else use empty.
+  \bpt@masthead@i{#1}{#2}{#3}{#4}{#5}%
+}
+
+%% Internal dispatcher — picks up the optional [qr-url] after the 5 args.
+\newcommand{\bpt@masthead@i}[5]{%
+  \@ifnextchar[%
+    {\bpt@masthead@ii{#1}{#2}{#3}{#4}{#5}}%   has [url]
+    {\bpt@masthead@ii{#1}{#2}{#3}{#4}{#5}[]}%  no  [url]
+}
+\def\bpt@masthead@ii#1#2#3#4#5[#6]{%
+  %% #1=ISO date  #2=vol  #3=iss  #4=date-display  #5=price  #6=QR url
+  %% top double rule
+  \noindent{\color{bpt@ink}\rule{\linewidth}{3.5pt}}\par\nobreak
+  \vspace{1.5pt}\nobreak
+  \noindent{\color{bpt@ink}\rule{\linewidth}{0.5pt}}\par\nobreak
+  \vspace{7pt}%
+  %% ── three-part header row ───────────────────────────────────────
+  \noindent
+  %%  LEFT: logo — height-constrained so it fits the masthead row.
+  %%  Change \bpt@logofile (before \begin{document}) to swap the image.
+  \begin{minipage}[c]{0.17\linewidth}
+    \centering
+    \includegraphics[height=1.8cm]{\bpt@logofile}%
+  \end{minipage}%
+  \hfill
+  %%  CENTRE: paper name + rotating tagline
+  \begin{minipage}[c]{0.60\linewidth}
+    \centering
+    {\bpt@mastheadfont\fontsize{36}{38}\selectfont
+      Belphegor's Prime Times\strut}\par
+    \vspace{5pt}%
+    {\color{bpt@rule}\rule{0.20\linewidth}{0.3pt}}\;%
+    {\small\itshape\color{bpt@rule}\BPTtagline[#1]}\;%
+    {\color{bpt@rule}\rule{0.20\linewidth}{0.3pt}}\par
+  \end{minipage}%
+  \hfill
+  %%  RIGHT: QR code (if url given) or establishment note
+  \begin{minipage}[c]{0.17\linewidth}
+    \centering
+    \ifblank{#6}{%
+      %% No QR url — show editorial tagline
+      {\footnotesize\color{bpt@rule}%
+        Est.\ \textsc{mmxxv}\par
+        \vspace{3pt}%
+        {\tiny\itshape ``All the Primes\\Fit to Print''}}%
+    }{%
+      %% QR code — links to paper DOI
+      \BPTpaperqr[1.15cm]{#6}{\tiny\color{bpt@rule}Scan for paper}%
+    }%
+  \end{minipage}\par
+  \vspace{7pt}%
+  %% ── dateline ────────────────────────────────────────────────────
+  \noindent{\color{bpt@rule}\rule{\linewidth}{0.4pt}}\par
+  \vspace{2pt}%
+  \noindent
+  {\footnotesize Vol.\,#2\enspace No.\,#3}%
+  \hfill{\footnotesize\scshape #4}%
+  \hfill{\footnotesize Price:~#5}\par
+  \vspace{2pt}%
+  %% bottom double rule
+  \noindent{\color{bpt@ink}\rule{\linewidth}{2pt}}\par\nobreak
+  \vspace{1pt}\nobreak
+  \noindent{\color{bpt@ink}\rule{\linewidth}{0.5pt}}\par
+  \vspace{7pt}%
+}
+
+%%──────────────────────────── \BPTbannerheadline ───────────────────────
+%%
+%%  \BPTbannerheadline{main title}{subtitle}
+%%
+%%  Full-width headline spanning all columns; place above \begin{BPTcolumns}.
+%%  Leave subtitle empty ({}) to suppress it.
+%%
+\newcommand{\BPTbannerheadline}[2]{%
+  {\centering
+   {\bpt@headlinefont\fontsize{22}{26}\selectfont
+     \MakeUppercase{#1}\strut}\par}%
+  \ifblank{#2}{}{%
+    \vspace{3pt}%
+    {\centering\large\itshape #2\par}%
+  }%
+  \vspace{5pt}%
+  \noindent{\color{bpt@ink}\rule{\linewidth}{0.5pt}}\par
+  \vspace{6pt}%
+}
+
+%%──────────────────────────── \BPTmainimage ────────────────────────────
+%%
+%%  \BPTmainimage[width-fraction]{image-content}{caption}
+%%
+%%  width-fraction defaults to 0.70 (70% of text width).
+%%  image-content: use \BPTimgph{\linewidth}{h}{label} as placeholder,
+%%    or \includegraphics[width=\linewidth]{filename} for real images.
+%%  Note: inside this command \linewidth = width-fraction × \textwidth.
+%%
+\newcommand{\BPTmainimage}[3][0.70]{%
+  \begin{center}
+    \begin{minipage}{#1\linewidth}
+      \centering
+      #2\par
+      \vspace{3pt}%
+      {\footnotesize\itshape #3}\par
+    \end{minipage}
+  \end{center}%
+  \vspace{4pt}%
+  \noindent{\color{bpt@rule}\rule{\linewidth}{0.4pt}}\par
+  \vspace{6pt}%
+}
+
+%%──────────────────────────── \BPTimgph ────────────────────────────────
+%%
+%%  \BPTimgph{width}{height}{label}
+%%
+%%  TikZ image placeholder — an X-crossed rectangle.
+%%  Use \linewidth or \columnwidth for width (whichever is appropriate).
+%%  Replace entirely with \includegraphics once you have real images.
+%%
+\newcommand{\BPTimgph}[3]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (#1,#2);%  clamp BB to declared size
+    \fill[bpt@paper!55!bpt@rule] (0,0) rectangle (#1,#2);
+    \draw[bpt@rule,line width=0.6pt] (0,0) rectangle (#1,#2);
+    \draw[bpt@rule!55,line width=0.4pt]
+      (0,0)--(#1,#2)  (#1,0)--(0,#2);
+    \node[bpt@rule,font=\small\itshape,align=center]
+      at ($(0,0)!0.5!(#1,#2)$) {#3};
+  \end{tikzpicture}%
+}
+
+%%──────────────────────────── BPTcolumns ───────────────────────────────
+%%
+%%  \begin{BPTcolumns} … \end{BPTcolumns}
+%%
+%%  Three-column balanced layout.  Content flows left → right.
+%%    \columnbreak   forces the next article into the next column.
+%%  For unbalanced columns (last page), rename to BPTcolumns* internally
+%%  or switch to multicols* manually.
+%%
+\newenvironment{BPTcolumns}{%
+  \begin{multicols}{3}%
+  \setlength{\parindent}{1.1em}%
+  \setlength{\parskip}{0pt}%
+  \fontsize{9}{11.5}\selectfont
+}{%
+  \end{multicols}%
+}
+
+%%──────────────────────────── \BPTarticle ──────────────────────────────
+%%
+%%  \BPTarticle{headline}{byline}{body}
+%%
+%%  • headline — displayed in small-caps bold at column width
+%%  • byline   — italic credit line; use {} to omit
+%%  • body     — article text; subsequent paragraphs are indented
+%%
+%%  To start with a drop cap, begin the body with \BPTlettrine{X}{xx}:
+%%    \BPTarticle{Headline}{By Author}{%
+%%      \BPTlettrine{I}{n} the year...
+%%    }
+%%
+\newcommand{\BPTarticle}[3]{%
+  \vspace{4pt}%
+  {\centering
+   \bpt@headlinefont\fontsize{10}{12}\selectfont
+   \MakeUppercase{#1}\strut\par}%
+  \noindent{\color{bpt@rule}\rule{\columnwidth}{0.4pt}}\par
+  \ifblank{#2}{}{%
+    \vspace{1pt}%
+    \noindent{\footnotesize\itshape By~#2}\par
+    \vspace{2pt}%
+  }%
+  \noindent #3%
+  \vspace{6pt}%
+}
+
+%%──────────────────────────── \BPTlettrine ─────────────────────────────
+%%
+%%  \BPTlettrine{D}{rop}
+%%
+%%  Two-line drop capital.  Use at the start of the body argument of
+%%  \BPTarticle:   \BPTlettrine{T}{he} article continues here...
+%%
+\newcommand{\BPTlettrine}[2]{%
+  \lettrine[lines=2,lhang=0.08,lraise=0.04,findent=3pt,loversize=0.04]{#1}{#2}%
+}
+
+%%──────────────────────────── \BPTpullquote ────────────────────────────
+%%
+%%  \BPTpullquote{quote text}{attribution}
+%%
+\newcommand{\BPTpullquote}[2]{%
+  \vspace{5pt}%
+  \noindent{\color{bpt@rule}\rule{\columnwidth}{0.8pt}}\par
+  \vspace{4pt}%
+  {\centering\itshape\fontsize{9.5}{12.5}\selectfont``#1''\par}%
+  \vspace{3pt}%
+  {\centering\footnotesize\scshape ---\,#2\par}%
+  \vspace{4pt}%
+  \noindent{\color{bpt@rule}\rule{\columnwidth}{0.8pt}}\par
+  \vspace{5pt}%
+}
+
+%%──────────────────────────── \BPTsection ──────────────────────────────
+%%
+%%  \BPTsection{Section Name}
+%%
+%%  Full-column-width reversed-text banner (dark fill, light text).
+%%
+\newcommand{\BPTsection}[1]{%
+  \vspace{4pt}%
+  \noindent
+  \begin{tikzpicture}
+    \fill[bpt@ink] (0,0) rectangle (\columnwidth,0.38cm);
+    \node[text=bpt@paper,font=\small\scshape,inner sep=0pt]
+      at (0.5\columnwidth,0.19cm) {#1};
+  \end{tikzpicture}\par
+  \vspace{2pt}%
+}
+
+%%──────────────────────────── \BPTcolimage ─────────────────────────────
+%%
+%%  \BPTcolimage[width-fraction]{image-content}{caption}
+%%
+%%  In-column image block.  width-fraction defaults to 1.0 (full column).
+%%  Inside this command \linewidth = width-fraction × \columnwidth.
+%%
+\newcommand{\BPTcolimage}[3][1.0]{%
+  \vspace{3pt}%
+  \begin{center}
+    \begin{minipage}{#1\columnwidth}
+      \centering #2\par
+      \vspace{2pt}%
+      {\footnotesize\itshape #3}\par
+    \end{minipage}
+  \end{center}%
+  \vspace{3pt}%
+}
+
+%%──────────────────────────── \BPTrule ─────────────────────────────────
+%%
+%%  \BPTrule  — thin decorative rule between articles in a column
+%%
+\newcommand{\BPTrule}{%
+  \vspace{3pt}%
+  \noindent{\color{bpt@rule}\rule{\columnwidth}{0.35pt}}\par
+  \vspace{3pt}%
+}
+
+%%──────────────────────────── \BPTcontinued ────────────────────────────
+%%
+%%  \BPTcontinued{page}  — "Continued on page N…" flush right
+%%
+\newcommand{\BPTcontinued}[1]{%
+  \par\vspace{2pt}%
+  {\hfill\footnotesize\itshape Continued on page~#1\,\ldots}\par
+  \vspace{4pt}%
+}
+
+%%──────────────────────────── BPTfactcheck ─────────────────────────────
+%%
+%%  \begin{BPTfactcheck}
+%%    \BPTfact{real|part|fake}{Item}{One-line note or source.}
+%%    ...
+%%  \end{BPTfactcheck}
+%%
+%%  Column-width "What's real in this issue?" key.  Place inside
+%%  BPTcolumns, in a column with room (e.g. the last page's first column).  Status tags:
+%%    real  — real fact, person, quotation or source
+%%    part  — real core, invented or exaggerated detail
+%%    fake  — invented (people, institutions, quotes, news)
+%%
+\newcommand{\BPTfact}[3]{%   #1=status  #2=item  #3=note
+  \noindent
+  {\scshape\bfseries
+    \ifstrequal{#1}{real}{\color{bpt@ink}Real}{%
+    \ifstrequal{#1}{part}{\color{bpt@rule}Part~real}{%
+                          \color{bpt@accent}Invented}}}%
+  \enspace\textbf{#2}\enspace #3\par
+  \vspace{2.5pt}%
+}
+%%  \BPTqrrow{ \BPTqrritem{url}{label} ... }  — row of small source QR codes
+%%  for use inside BPTfactcheck.  Up to four items fit a column.  Each code
+%%  is also a clickable link in the PDF.  Write % in a URL as \%.
+%% Clickable QR code (XeLaTeX / xdvipdfmx): the code is typeset in a box,
+%% and a PDF link annotation with that box's own width, height and depth is
+%% anchored at the same point, so the clickable area always matches the code.
+\newlength{\bpt@qrh}
+\newsavebox{\bpt@qrbox}
+\newcommand{\bpt@qrlink}[2]{%   #1 = url,  #2 = qrcode height
+  \savebox{\bpt@qrbox}{\color{bpt@ink}\qrcode[height=#2]{#1}}%
+  \mbox{\rlap{\usebox{\bpt@qrbox}}%
+    \special{pdf:ann width \the\wd\bpt@qrbox\space
+                     height \the\ht\bpt@qrbox\space
+                     depth \the\dp\bpt@qrbox
+      << /Type /Annot /Subtype /Link /Border [0 0 0]
+         /A << /S /URI /URI (\detokenize{#1}) >> >>}%
+    \hphantom{\usebox{\bpt@qrbox}}}%
+}
+\newcommand{\BPTqrritem}[2]{%
+  \begin{minipage}[t]{0.235\columnwidth}%
+    \centering
+    \setlength{\bpt@qrh}{0.88\linewidth}%
+    \bpt@qrlink{#1}{\bpt@qrh}\par
+    \vspace{1pt}{\fontsize{6}{7}\selectfont\scshape #2}%
+  \end{minipage}\hfill
+}
+\newcommand{\BPTqrrow}[1]{%
+  \par\vspace{3pt}\noindent#1\unskip\par\vspace{2pt}%
+}
+
+\newenvironment{BPTfactcheck}{%
+  \par\vspace{6pt}%
+  \noindent
+  \begin{tikzpicture}
+    \fill[bpt@ink] (0,0) rectangle (\columnwidth,0.38cm);
+    \node[text=bpt@paper,font=\small\scshape,inner sep=0pt]
+      at (0.5\columnwidth,0.19cm) {What's Real in This Issue?};
+  \end{tikzpicture}\par
+  \vspace{3pt}%
+  \begingroup
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \RaggedRight\fontsize{7.5}{9}\selectfont
+  {\itshape If it is not listed here as real, assume it is fiction.\par}%
+  \vspace{3pt}%
+}{%
+  \endgroup
+}
+
+\endinput

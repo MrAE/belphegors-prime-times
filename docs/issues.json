@@ -1,0 +1,32 @@
+{
+  "site": {
+    "title": "Belphegor's Prime Times",
+    "tagline": "The idea was free. The labour is yours.",
+    "repo_url": "https://github.com/YOUR-USER/belphegors-prime-times",
+    "home_url": "https://YOUR-USER.github.io/",
+    "editor": "MrÆ"
+  },
+  "issues": [
+    {
+      "id": "001",
+      "label": "Vol. 1, No. −1",
+      "date": "2026-12-26",
+      "display_date": "Saturday, 26 December 2026",
+      "headline": "Riemann Hypothesis Proved After 167 Years; Humans Request Extension",
+      "blurb": "Seventeen million lines of Lean compile cleanly, and nobody has read them. Plus: Fermat's margin, a musical interlude, and a figure that has nothing to do with anything.",
+      "pdf": "issues/001/belphegor-prime-times-001.pdf",
+      "print": "issues/001/belphegor-prime-times-001-print.pdf",
+      "sources": [
+        {
+          "title": "Alpöge's proof of the Riemann hypothesis (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis"
+        },
+        {
+          "title": "arXiv:2611.38553",
+          "url": "https://arxiv.org/abs/2611.38553"
+        }
+      ],
+      "draft": false
+    }
+  ]
+}

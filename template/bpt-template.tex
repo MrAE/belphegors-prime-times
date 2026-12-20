@@ -1,0 +1,155 @@
+%%======================================================================
+%% bpt-template.tex — Belphegor's Prime Times  Issue Template
+%%
+%%  HOW TO USE:
+%%    1. Copy this file to belphegor-prime-times-NNN.tex
+%%    2. Replace every %%PLACEHOLDER%% with real content
+%%    3. Compile:  xelatex -interaction=nonstopmode FILE.tex  (twice)
+%%
+%%  PACKAGES:
+%%    Add \usepackage{amsmath} if you use \tfrac, \text{}, align, etc.
+%%    Swap [greypaper] into bpt-style for the aged/coffee-stained look.
+%%
+%%  TAGLINE:
+%%    The ISO date in \BPTmasthead[...] drives automatic tagline cycling.
+%%    Omit the [...] to default to tagline 0.
+%%======================================================================
+\documentclass[10pt]{article}
+
+%\usepackage{amsmath}                          %% uncomment if using display math
+\usepackage{bpt-style}                         %% cream paper (default)
+%\usepackage[greypaper]{bpt-style}             %% grey aged paper + coffee stains
+%\usepackage[newsiefonts]{bpt-style}           %% cream + newsie fonts
+%\usepackage[greypaper,newsiefonts]{bpt-style} %% everything
+
+\pagestyle{empty}
+
+\begin{document}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  MASTHEAD
+%%
+%%  %%ISO-DATE%%      YYYY-MM-DD — drives rotating tagline (week mod 6)
+%%  %%VOL%%           volume number (arabic integer)
+%%  %%ISS%%           issue number  (arabic integer)
+%%  %%DATE-DISPLAY%%  e.g. Thursday, 6 June 2025
+%%  %%PRICE%%         e.g. \$0.00
+%%──────────────────────────────────────────────────────────────────────
+\BPTmasthead[%%ISO-DATE%%]{%%VOL%%}{%%ISS%%}{%%DATE-DISPLAY%%}{%%PRICE%%}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  BANNER HEADLINE  (spans full text width, above the columns)
+%%
+%%  %%BANNER-HEADLINE%%   main title — short, ALL-CAPS-ready
+%%  %%BANNER-SUBTITLE%%   optional subtitle; use {} to suppress
+%%──────────────────────────────────────────────────────────────────────
+\BPTbannerheadline{%%BANNER-HEADLINE%%}{%%BANNER-SUBTITLE%%}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  MAIN IMAGE  (centred above the columns)
+%%
+%%  Replace \BPTimgph with \includegraphics[width=\linewidth]{file}
+%%  for a real figure extracted from the paper.
+%%
+%%  %%IMG-LABEL%%    short description inside the placeholder box
+%%  %%IMG-CAPTION%%  caption line below the image
+%%──────────────────────────────────────────────────────────────────────
+\BPTmainimage[0.70]{%
+  \BPTimgph{\linewidth}{5.0cm}{%%IMG-LABEL%%}%
+}{%%IMG-CAPTION%%}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  THREE-COLUMN CONTENT
+%%──────────────────────────────────────────────────────────────────────
+\begin{BPTcolumns}
+
+%%=== COLUMN 1 — LEAD ARTICLE ==========================================
+%%
+%%  Present the paper's main result CORRECTLY.
+%%  Humor lives in framing and context, not in the mathematics itself.
+%%
+%%  %%LEAD-HEADLINE%%   e.g. Mathematicians Confirm Moon Fits in a Puddle
+%%  %%LEAD-BYLINE%%     real author names, lightly styled
+%%  %%LEAD-BODY%%       3–5 paragraphs; start with \BPTlettrine{X}{xx}
+
+\BPTarticle
+  {%%LEAD-HEADLINE%%}
+  {%%LEAD-BYLINE%%}
+  {%
+    %%LEAD-BODY%%
+  }
+
+\BPTpullquote
+  {%%PULLQUOTE-TEXT%%}
+  {%%PULLQUOTE-ATTR%%}
+
+%%=== COLUMN 2 — ANALYSIS & COMMENTARY ================================
+%%
+%%  1–2 satirical pieces riffing on the paper's themes.
+%%  Real mathematics may be referenced but implications can be
+%%  exaggerated, dramatised, or played for laughs.
+
+\BPTsection{Analysis \& Commentary}
+
+\BPTarticle
+  {%%COMMENTARY-1-HEADLINE%%}
+  {%%COMMENTARY-1-BYLINE%%}
+  {%%COMMENTARY-1-BODY%%}
+
+\BPTrule
+
+\BPTarticle
+  {%%COMMENTARY-2-HEADLINE%%}
+  {%%COMMENTARY-2-BYLINE%%}
+  {%%COMMENTARY-2-BODY%%}
+
+%%=== COLUMN 3 — IN BRIEF + CLASSIFIEDS ================================
+
+\BPTsection{In Brief}
+
+%%  3–5 short items (2–4 sentences each).
+%%  One tied to the paper; the rest from the wider mathematical universe.
+
+\BPTarticle{%%BRIEF-1-HEADLINE%%}{}{%%BRIEF-1-BODY%%}
+
+\BPTrule
+
+\BPTarticle{%%BRIEF-2-HEADLINE%%}{}{%%BRIEF-2-BODY%%}
+
+\BPTrule
+
+\BPTarticle{%%BRIEF-3-HEADLINE%%}{}{%%BRIEF-3-BODY%%}
+
+\BPTrule
+
+\BPTarticle{%%BRIEF-4-HEADLINE%%}{}{%%BRIEF-4-BODY%%}
+
+\BPTsection{Classifieds}
+
+{\footnotesize\setlength{\parskip}{4pt}\noindent
+  \textbf{%%CLASS-LABEL-1%%:} %%CLASS-BODY-1%%\par
+
+  \textbf{%%CLASS-LABEL-2%%:} %%CLASS-BODY-2%%\par
+
+  \textbf{%%CLASS-LABEL-3%%:} %%CLASS-BODY-3%%\par
+
+  \textbf{%%CLASS-LABEL-4%%:} %%CLASS-BODY-4%%\par
+}
+
+%%  WHAT'S REAL IN THIS ISSUE?  (column-width key; put it in a column with room)
+%%  \BPTfact{real|part|fake}{Item}{Note / source}
+\begin{BPTfactcheck}
+\BPTfact{real}{%%FACT-1-ITEM%%}{%%FACT-1-NOTE%%}
+\BPTfact{part}{%%FACT-2-ITEM%%}{%%FACT-2-NOTE%%}
+\BPTfact{fake}{Everything else.}
+  {All other bylines, institutions, the classifieds and the price.
+   Unsure? Ask the editor: \textbf{%%CONTACT%%}.}
+\BPTqrrow{%
+  \BPTqrritem{%%SRC-1-URL%%}{%%SRC-1-LABEL%%}%
+  \BPTqrritem{%%SRC-2-URL%%}{%%SRC-2-LABEL%%}%
+}
+\end{BPTfactcheck}
+
+\end{BPTcolumns}
+
+\end{document}

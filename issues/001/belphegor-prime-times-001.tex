@@ -1,0 +1,295 @@
+%%======================================================================
+%% belphegor-prime-times.tex — Belphegor's Prime Times
+%%
+%%  Compile:  xelatex belphegor-prime-times.tex
+%%            (run twice if cross-references are added)
+%%
+%%  Default fonts: whatever XeLaTeX finds as the system default.
+%%  Newsie fonts:  comment out line A and uncomment line B below.
+%%======================================================================
+\documentclass[10pt]{article}
+
+\usepackage{bpt-style}                      %% line A: cream paper (default)
+%%\usepackage[greypaper]{bpt-style}         %% line B: grey paper + age lines + coffee stains
+%%\usepackage[newsiefonts]{bpt-style}       %% line C: cream paper + newsie fonts
+%%\usepackage[greypaper,newsiefonts]{bpt-style} %% line D: all combined
+\pagestyle{empty}   %% no running headers or footers
+
+\begin{document}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  MASTHEAD
+%%  \BPTmasthead{volume}{issue}{date}{price}
+%%  • logo placeholder on left  — replace tikzpicture in bpt-style.sty
+%%  • tagline placeholder below title — edit in bpt-style.sty
+%%──────────────────────────────────────────────────────────────────────
+\BPTmasthead[2026-12-26]{1}{-1}{Saturday, 26 December 2026}{\$6.66 if unread}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  BANNER HEADLINE  (spans full text width, above the columns)
+%%  \BPTbannerheadline{main title}{subtitle}
+%%  Use {} for no subtitle.
+%%──────────────────────────────────────────────────────────────────────
+\BPTbannerheadline{%
+  Riemann Hypothesis Proved After 167 Years; Humans Request Extension%
+}{%
+  Seventeen million lines of Lean compile cleanly; the author concedes
+  the code is ``full of garbage''%
+}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  MAIN IMAGE  (centred, above the columns)
+%%  \BPTmainimage[width-fraction]{image-content}{caption}
+%%
+%%  Replace \BPTimgph{…} with:
+%%    \includegraphics[width=\linewidth]{your-image-file}
+%%──────────────────────────────────────────────────────────────────────
+\BPTmainimage[0.80]{%
+  \includegraphics[width=\linewidth]{riemann-fig}%
+}{%
+  \textit{Above, left:} Hardy's $Z$-function, whose real zeros are the zeros
+  of $\zeta(\frac{1}{2}+it)$; the first fourteen are marked.
+  \textit{Above, right:} the same curve in the complex plane, passing through
+  the origin at each zero. The Riemann Hypothesis says that every
+  non-trivial zero behaves this way. Source: the editors' own R script.%
+}
+
+%%──────────────────────────────────────────────────────────────────────
+%%  THREE-COLUMN CONTENT
+%%
+%%  Content flows left → right across all three columns.
+%%  \columnbreak forces a move to the next column manually.
+%%
+%%  Article commands:
+%%    \BPTarticle{headline}{byline}{body}
+%%    \BPTlettrine{D}{rop}        — drop cap; inside article body
+%%    \BPTpullquote{quote}{attr}
+%%    \BPTcolimage[frac]{img}{cap}
+%%    \BPTsection{Name}           — section banner
+%%    \BPTrule                    — thin rule between articles
+%%    \BPTcontinued{page}         — "Continued on page N…"
+%%──────────────────────────────────────────────────────────────────────
+\begin{BPTcolumns}
+
+%%=== COLUMN 1 ==========================================================
+
+\BPTarticle
+  {Riemann Hypothesis Falls; the Proof Is Longer Than Anyone's Reading List}  %% headline
+  {L.\ Alpöge \& Claude}                        %% byline
+  {%
+    \BPTlettrine{O}{n} 20~November 2026, Levent
+    Alp\"oge, a mathematician at Anthropic,
+    released a Lean library of some 17~million
+    lines (175{,}187 files) that, he says, proves
+    the Riemann Hypothesis: every non-trivial zero
+    of the zeta function has real part~$1/2$.
+    The same argument is claimed to cover the
+    generalised hypothesis for Dirichlet
+    $L$-functions. The problem has stood open
+    since Riemann's 1859 memoir.
+
+    The release was a four-page note plus code;
+    there is no human-readable proof. Alp\"oge
+    worked with Claude, Anthropic's AI model,
+    though the \textit{Wall Street Journal}
+    reports that Claude did not work autonomously
+    and was guided throughout. The argument is
+    described as a descendant of Stepanov's method
+    for curves over finite fields, carried over to
+    the integers.
+
+    Within a day the Lean~FRO and the Mathlib
+    Initiative certified that the statement and
+    proof are correct, and Andrew Sutherland
+    checked the five headline theorems
+    independently. Shorter versions of 300{,}000
+    lines (readable) and 76{,}000 lines (compact)
+    followed. Human review, by contrast, is
+    expected to take between six months and the
+    heat death of the universe, whichever comes
+    first; expository accounts are now appearing
+    on the arXiv.
+
+    Belphegor, demonic patron of ingenious
+    inventions, was reached for comment and said
+    only that the labour was, as ever, somebody
+    else's.
+  }
+
+\BPTpullquote
+  {It basically contains all number theory
+   produced in the last 50 years.}
+  {Filippo Nuccio, on the proof}
+
+\BPTarticle
+  {Fermat's Margin Notes Fetch Record at Auction}
+  {Pierre F.\ Jr.}
+  {%
+    A scrap of paper allegedly bearing Fermat's
+    original marginal annotation --- ``I have
+    discovered a truly marvellous proof, which this
+    margin is too narrow to contain'' --- sold for
+    \$4.2~million at Sotheby's last Tuesday.
+    The buyer, identified only as a ``technology
+    entrepreneur with unusually large margins,''
+    declined to comment.
+  }
+
+%%──────────────────────────────────────────────────────────────────────
+%%  WHAT'S REAL IN THIS ISSUE?
+%%  \BPTfact{real|part|fake}{Item}{Note / source}
+%%──────────────────────────────────────────────────────────────────────
+\begin{BPTfactcheck}
+
+\BPTfact{real}{Lead story, quotes, figure.}
+  {Alpöge, Claude, the 20~Nov.\ 2026 Lean release, the Lean FRO and Mathlib
+   certification, Sutherland's checks; Nuccio's line, ``full of garbage''
+   and the \textit{Wall Street Journal} detail, as reported by Wikipedia and
+   arXiv:2611.38553. The zeta figure was computed by the editors in R.}
+
+\BPTfact{part}{Headlines and jokes.}
+  {1859 to 2026 is 167 years. ``Humans request extension'', the heat death
+   of the universe and Belphegor's comment are invented.}
+
+\BPTfact{part}{Fermat.}
+  {The margin note is real. The auction, the \$4.2 million and the buyer
+   are not.}
+
+\BPTfact{part}{In Brief.}
+  {Goldbach and Collatz are real open problems, and $27$ does reach $1$.
+   $2^{136{,}279{,}841}-1$ is a real prime found in 2024. ``Day 84,000'',
+   the authorities' mood and the roll of paper are invented.}
+
+\BPTfact{part}{Op-ed.}
+  {Excluding~$1$ from the primes is a real convention. The conspiracy,
+   the byline and the numerologist, whose four is not prime, are invented.}
+
+\BPTfact{part}{Pull quote and Fig.~1.}
+  {Infinitely many primes is Euclid's theorem; the printing problem is a joke.
+   OEIS A117966 is a real sequence, plotted by the editors.}
+
+\BPTfact{fake}{Everything else.}
+  {The symphony, all other bylines, institutions, the classifieds, the price
+   and the email address. Unsure? Ask the editor: \textbf{MrÆ}.}
+
+\BPTqrrow{%
+  \BPTqrritem{https://en.wikipedia.org/wiki/Alp\%C3\%B6ge\%27s_proof_of_the_Riemann_hypothesis}{Wikipedia}%
+  \BPTqrritem{https://arxiv.org/abs/2611.38553}{arXiv}%
+  \BPTqrritem{https://www.mersenne.org/primes/press/M136279841.html}{GIMPS}%
+  \BPTqrritem{https://oeis.org/A117966}{OEIS}%
+}
+
+\end{BPTfactcheck}
+
+\columnbreak
+%%=== COLUMN 2 ==========================================================
+
+\BPTsection{Analysis \& Commentary}
+
+\BPTarticle
+  {Primes in the Key of $\pi$: A Musical Interlude}
+  {Pythagoras O.}
+  {%
+    Composer Ima Numer has completed a symphony
+    in which each note's frequency equals the
+    $n$-th prime times middle~C divided by
+    $\log n$. Critics describe the result as
+    ``aggressively aperiodic'' and ``oddly
+    compelling after the 97th movement.''
+  }
+
+\BPTcolimage[1.0]{%
+  \includegraphics[width=\linewidth]{a117966-fig}%
+}{%
+  \textit{Fig.\,1.} The integers, in balanced-ternary order (OEIS A117966),
+  plotted for no reason whatsoever. It is unrelated to everything in this
+  issue, including the Riemann Hypothesis, primes, and music; the editors
+  accept no liability for any proof strategy you believe you see.%
+}
+
+\BPTarticle
+  {Local Numerologist Insists 4 Is Prime}
+  {}                                             %% no byline
+  {%
+    Despite unanimous disagreement from the
+    mathematical community, local numerologist
+    C.\ Crankett continued this week to insist
+    that four is, in fact, prime. ``It feels
+    prime,'' he stated. ``Very solid. Divisible
+    by nothing suspicious.'' He expects to
+    publish his findings in a preprint of
+    unlimited length.
+  }
+
+\BPTrule
+
+\BPTarticle
+  {Op-Ed: In Defence of the Number One}
+  {N.\ Pedant, Esq.}
+  {%
+    Much has been written about the exclusion of
+    unity from the canonical list of primes. I
+    submit that this decision, made purely for
+    the convenience of the Fundamental Theorem
+    of Arithmetic, is at best arbitrary, and at
+    worst a conspiracy orchestrated by the number
+    two, which has always seemed suspiciously
+    even about the whole affair.
+  }
+
+\columnbreak
+%%=== COLUMN 3 ==========================================================
+
+\BPTsection{In Brief}
+
+\BPTarticle{Goldbach Remains Undefeated}{}
+  {Every even integer greater than~$2$ continued,
+   as of press time, to be expressible as the sum
+   of two primes. No exceptions reported.
+   Authorities remain cautiously optimistic.}
+
+\BPTrule
+
+\BPTarticle{Collatz Conjecture: Day 84{,}000}{}
+  {The sequence beginning at~$27$ has, for the
+   84{,}000th consecutive day, eventually
+   reached~$1$. Researchers confirm they are
+   ``still not entirely sure why.'' Funding
+   has been renewed.}
+
+\BPTrule
+
+\BPTarticle{New Mersenne Prime Discovered}{}
+  {The Great Internet Mersenne Prime Search has
+   confirmed that $2^{136{,}279{,}841}-1$ is
+   prime. If printed in full, the number would
+   occupy approximately 41~million digits and
+   require a roll of paper stretching to a
+   location nobody cares to calculate precisely.}
+
+\BPTpullquote
+  {There are infinitely many primes.
+   We simply cannot afford to print them all.}
+  {The Editors}
+
+\BPTsection{Classifieds}
+
+{\footnotesize\setlength{\parskip}{4pt}\noindent
+  \textbf{FOR SALE:} One slightly used sieve of
+  Eratosthenes. Some holes.
+  Contact: \texttt{sieve@primetimes.math}\par
+
+  \textbf{WANTED:} Counterexample to Goldbach's
+  Conjecture. Must be even. Reward: one Fields
+  Medal (replica).\par
+
+  \textbf{NOTICE:} The number~$1$ is
+  \textbf{not} prime. This advertisement placed
+  by the Fundamental Theorem of Arithmetic
+  Legal Defence Fund.\par
+}
+
+\end{BPTcolumns}
+
+
+\end{document}

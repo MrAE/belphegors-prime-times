@@ -1,0 +1,101 @@
+%%======================================================================
+%% bpt-bg-grey.tex — Cool-grey aged newspaper background
+%%
+%%  Compile once:  xelatex bpt-bg-grey.tex
+%%  Output:        bpt-bg-grey.pdf  (8.5 × 11 in, background only)
+%%
+%%  All colours are SOLID (no opacity) — reliable in PDF Form XObjects.
+%%
+%%  Layers (in draw order):
+%%    1. Cool-grey base fill
+%%    2. Coffee stains  ← drawn BEFORE grain so texture sits on top
+%%    3. Grain dots
+%%    4. Register lines
+%%    5. Age / fold creases
+%%    6. Edge vignette
+%%
+%%  Coffee rings use the fill-then-erase-centre trick:
+%%    outer disc  filled with coffee-tinted colour
+%%    inner disc  filled with base paper colour  →  leaves a ring
+%%
+%%  Ellipse radii: yr ≈ xr × (8.5/11) ≈ xr × 0.773  (round on Letter)
+%%  Coordinates: normalised [0,1]²  via  x=8.5in, y=11in
+%%======================================================================
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+
+%%─── Palette ──────────────────────────────────────────────────────────
+\definecolor{bpt@paper} {RGB}{210,211,213}   % cool light grey
+\definecolor{bpt@ink}   {RGB}{ 18, 16, 12}   % rich black
+\definecolor{bpt@coffee}{RGB}{108, 68, 28}   % dried-coffee brown
+
+\colorlet{bpt@grain}  {bpt@ink!7!bpt@paper}   % grain dot colour
+\colorlet{bpt@line}   {bpt@ink!4!bpt@paper}   % register-line colour
+\colorlet{bpt@crease1}{bpt@ink!8!bpt@paper}   % lower crease
+\colorlet{bpt@crease2}{bpt@ink!6!bpt@paper}   % upper crease (subtler)
+
+\begin{document}
+\begin{tikzpicture}[x=8.5in, y=11in]
+  \useasboundingbox (0,0) rectangle (1,1);
+
+  %%  1 — base fill ──────────────────────────────────────────────────
+  \fill[bpt@paper] (0,0) rectangle (1,1);
+
+  %%  2 — coffee stains  (drawn FIRST; grain/lines overprint on top)
+  %%
+  %%  Each ring: fill outer disc with tinted colour, then fill inner
+  %%  disc with base paper to cut out the centre.
+  %%
+  %%  Stain A — upper right; primary ring + smaller secondary ring
+  \fill[bpt@coffee!6!bpt@paper]
+    (0.745,0.800) ellipse[x radius=0.090, y radius=0.070];%  outer disc
+  \fill[bpt@paper]
+    (0.745,0.800) ellipse[x radius=0.074, y radius=0.057];%  erase centre → ring
+  \fill[bpt@coffee!4!bpt@paper]
+    (0.745,0.800) ellipse[x radius=0.058, y radius=0.045];%  secondary disc
+  \fill[bpt@paper]
+    (0.745,0.800) ellipse[x radius=0.046, y radius=0.036];%  erase → inner ring
+  %%
+  %%  Stain B — lower left
+  \fill[bpt@coffee!5!bpt@paper]
+    (0.198,0.190) ellipse[x radius=0.072, y radius=0.056];%
+  \fill[bpt@paper]
+    (0.198,0.190) ellipse[x radius=0.059, y radius=0.046];%
+  %%
+  %%  Stain C — right edge; mostly clipped → visible as partial arc
+  \fill[bpt@coffee!5!bpt@paper]
+    (0.965,0.515) ellipse[x radius=0.086, y radius=0.066];%
+  \fill[bpt@paper]
+    (0.965,0.515) ellipse[x radius=0.070, y radius=0.054];%
+
+  %%  3 — grain  (seed 1013; drawn on top of coffee stains)
+  \pgfmathsetseed{1013}%
+  \foreach \i in {1,...,500}{%
+    \pgfmathsetmacro\rx{rnd}%
+    \pgfmathsetmacro\ry{rnd}%
+    \pgfmathsetmacro\rr{0.0006+rnd*0.0010}%
+    \fill[bpt@grain] (\rx,\ry) circle[radius=\rr];%
+  }%
+
+  %%  4 — register lines  (edit step to change spacing)
+  \foreach \y in {0.000,0.010,...,1.000}{%
+    \draw[bpt@line, line width=0.4pt] (0,\y) -- (1,\y);%
+  }%
+
+  %%  5 — age / fold creases  (cubic Bézier, ~±0.002 unit wobble)
+  \draw[bpt@crease1, line width=0.60pt]%   lower crease ~1/3 up
+    (0.000,0.337) .. controls (0.35,0.335) and (0.65,0.339) .. (1.000,0.337);%
+  \draw[bpt@crease2, line width=0.50pt]%   upper crease ~2/3 up
+    (0.000,0.681) .. controls (0.30,0.682) and (0.70,0.680) .. (1.000,0.681);%
+
+  %%  6 — edge vignette  (wider/lighter first, narrower/darker last)
+  \foreach \m/\c in {0.045/3, 0.030/6, 0.015/11}{%
+    \pgfmathsetmacro\M{1-\m}%
+    \fill[bpt@ink!\c!bpt@paper] (0,0)   rectangle (1,\m);%   bottom
+    \fill[bpt@ink!\c!bpt@paper] (0,\M)  rectangle (1,1);%    top
+    \fill[bpt@ink!\c!bpt@paper] (0,\m)  rectangle (\m,\M);%  left
+    \fill[bpt@ink!\c!bpt@paper] (\M,\m) rectangle (1,\M);%   right
+  }%
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,66 @@
+%%======================================================================
+%% bpt-bg-cream.tex — Warm-cream newspaper background
+%%
+%%  Compile once:  xelatex bpt-bg-cream.tex
+%%  Output:        bpt-bg-cream.pdf  (8.5 × 11 in, background only)
+%%
+%%  Included by bpt-style.sty on every page as:
+%%    \includegraphics[width=\paperwidth,height=\paperheight]{bpt-bg-cream}
+%%
+%%  All colours are SOLID (no opacity).  Opacity in a PDF Form XObject
+%%  composites unreliably across viewers; pre-mixed colours are exact.
+%%
+%%  To tweak:
+%%    • base colour      — \definecolor{bpt@paper}
+%%    • grain darkness   — change !8! in bpt@grain
+%%    • line spacing     — edit the step in \foreach \y in {0,.010,...,1}
+%%    • line darkness    — change !4! in bpt@line
+%%    • vignette depth   — adjust the three percentages in the foreach
+%%
+%%  Coordinates: normalised [0,1]²  via  x=8.5in, y=11in  (US Letter)
+%%======================================================================
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+
+%%─── Palette ──────────────────────────────────────────────────────────
+\definecolor{bpt@paper}{RGB}{240,233,208}   % aged newsprint cream
+\definecolor{bpt@ink}  {RGB}{ 18, 16, 12}   % rich black
+
+%% Derived solid shades  (no opacity used anywhere below)
+\colorlet{bpt@grain}{bpt@ink!8!bpt@paper}   % grain dot colour
+\colorlet{bpt@line} {bpt@ink!4!bpt@paper}   % register-line colour
+
+\begin{document}
+\begin{tikzpicture}[x=8.5in, y=11in]
+  \useasboundingbox (0,0) rectangle (1,1);
+
+  %%  1 — base fill ──────────────────────────────────────────────────
+  \fill[bpt@paper] (0,0) rectangle (1,1);
+
+  %%  2 — grain  (seed 1013 = reproducible; change for different pattern)
+  \pgfmathsetseed{1013}%
+  \foreach \i in {1,...,500}{%
+    \pgfmathsetmacro\rx{rnd}%
+    \pgfmathsetmacro\ry{rnd}%
+    \pgfmathsetmacro\rr{0.0007+rnd*0.0012}%
+    \fill[bpt@grain] (\rx,\ry) circle[radius=\rr];%
+  }%
+
+  %%  3 — register lines  (edit step 0.010 ≈ 2.8 mm to change spacing)
+  \foreach \y in {0.000,0.010,...,1.000}{%
+    \draw[bpt@line, line width=0.4pt] (0,\y) -- (1,\y);%
+  }%
+
+  %%  4 — edge vignette
+  %%  Drawn wider→narrower so darker bands overwrite lighter ones.
+  %%  Three passes; change the ink percentages to taste.
+  \foreach \m/\c in {0.045/3, 0.030/6, 0.015/10}{%
+    \pgfmathsetmacro\M{1-\m}%
+    \fill[bpt@ink!\c!bpt@paper] (0,0)   rectangle (1,\m);%   bottom
+    \fill[bpt@ink!\c!bpt@paper] (0,\M)  rectangle (1,1);%    top
+    \fill[bpt@ink!\c!bpt@paper] (0,\m)  rectangle (\m,\M);%  left
+    \fill[bpt@ink!\c!bpt@paper] (\M,\m) rectangle (1,\M);%   right
+  }%
+
+\end{tikzpicture}
+\end{document}
