@@ -280,6 +280,10 @@
   \vspace{3pt}%
 }
 
+% Typeset a leading hyphen in an issue/volume number as a true minus sign
+\def\bpt@fixminus#1{\bpt@fm#1\@nil}
+\def\bpt@fm#1#2\@nil{\ifx-#1\ensuremath{-}#2\else#1#2\fi}
+
 %%──────────────────────────── \BPTmasthead ─────────────────────────────
 %%
 %%  \BPTmasthead[YYYY-MM-DD]{volume}{issue}{date}{price}
@@ -362,7 +366,7 @@
   \noindent{\color{bpt@rule}\rule{\linewidth}{0.4pt}}\par
   \vspace{2pt}%
   \noindent
-  {\footnotesize Vol.\,#2\enspace No.\,#3}%
+  {\footnotesize Vol.\,#2\enspace No.\,\bpt@fixminus{#3}}%
   \hfill{\footnotesize\scshape #4}%
   \hfill{\footnotesize Price:~#5}\par
   \vspace{2pt}%
@@ -595,6 +599,16 @@
 %% anchored at the same point, so the clickable area always matches the code.
 \newlength{\bpt@qrh}
 \newsavebox{\bpt@qrbox}
+% Clickable inline text link (no hyperref needed). Keep the text short: it is
+% set in an unbreakable box.  \BPTlink{https://example.org/}{link text}
+\newsavebox{\bpt@lkbox}
+\newcommand{\BPTlink}[2]{%
+  \savebox{\bpt@lkbox}{\underline{#2}}%
+  \mbox{\rlap{\usebox{\bpt@lkbox}}%
+    \special{pdf:ann width \the\wd\bpt@lkbox\space height \the\ht\bpt@lkbox\space depth \the\dp\bpt@lkbox
+      << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (\detokenize{#1}) >> >>}%
+    \hphantom{\usebox{\bpt@lkbox}}}}
+
 \newcommand{\bpt@qrlink}[2]{%   #1 = url,  #2 = qrcode height
   \savebox{\bpt@qrbox}{\color{bpt@ink}\qrcode[height=#2]{#1}}%
   \mbox{\rlap{\usebox{\bpt@qrbox}}%
