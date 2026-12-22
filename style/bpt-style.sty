@@ -280,6 +280,38 @@
   \vspace{3pt}%
 }
 
+% ── Issue numbering ────────────────────────────────────────────────────
+% Issues are numbered -1, -2, -3, ...  The volume label is the largest prime
+% not exceeding |issue| (and 1 for issue -1), so the volume changes exactly
+% when |issue| is prime and the labels run 1, 2, 3, 5, 7, 11, 13, ...
+% The tagline cycles with the issue number (issue -1 shows tagline 4).
+\newcount\bpt@n \newcount\bpt@p \newcount\bpt@dv \newcount\bpt@tt
+\newcount\bpt@isp \newcount\bpt@vol
+\def\bpt@primeloop{%
+  \bpt@tt=\bpt@dv \multiply\bpt@tt by \bpt@dv
+  \ifnum\bpt@tt>\bpt@p\else
+    \bpt@tt=\bpt@p \divide\bpt@tt by \bpt@dv \multiply\bpt@tt by \bpt@dv
+    \ifnum\bpt@tt=\bpt@p \bpt@isp=0
+    \else \advance\bpt@dv by 1 \expandafter\bpt@primeloop\fi
+  \fi}
+\def\bpt@testprime{\bpt@isp=1 \bpt@dv=2 \bpt@primeloop}
+\def\bpt@volloop{%
+  \ifnum\bpt@p>\bpt@n\else
+    \bpt@testprime
+    \ifnum\bpt@isp=1 \bpt@vol=\bpt@p \fi
+    \advance\bpt@p by 1 \expandafter\bpt@volloop
+  \fi}
+\newcommand{\bpt@computevol}[1]{%
+  \bpt@n=#1\relax \ifnum\bpt@n<0 \multiply\bpt@n by -1 \fi
+  \bpt@vol=1 \bpt@p=2 \bpt@volloop}
+\newcommand{\BPTvolume}[1]{\bpt@computevol{#1}\the\bpt@vol}
+\newcommand{\bpt@taglineissue}[1]{%
+  \bpt@n=#1\relax \ifnum\bpt@n<0 \multiply\bpt@n by -1 \fi
+  \advance\bpt@n by 3
+  \bpt@tt=\bpt@n \divide\bpt@tt by 6 \multiply\bpt@tt by 6
+  \advance\bpt@n by -\bpt@tt
+  \bpt@taglinetext{\the\bpt@n}}
+
 % Typeset a leading hyphen in an issue/volume number as a true minus sign
 \def\bpt@fixminus#1{\bpt@fm#1\@nil}
 \def\bpt@fm#1#2\@nil{\ifx-#1\ensuremath{-}#2\else#1#2\fi}
@@ -343,7 +375,7 @@
       Belphegor's Prime Times\strut}\par
     \vspace{5pt}%
     {\color{bpt@rule}\rule{0.20\linewidth}{0.3pt}}\;%
-    {\small\itshape\color{bpt@rule}\BPTtagline[#1]}\;%
+    {\small\itshape\color{bpt@rule}\bpt@taglineissue{#3}}\;%
     {\color{bpt@rule}\rule{0.20\linewidth}{0.3pt}}\par
   \end{minipage}%
   \hfill
@@ -366,7 +398,7 @@
   \noindent{\color{bpt@rule}\rule{\linewidth}{0.4pt}}\par
   \vspace{2pt}%
   \noindent
-  {\footnotesize Vol.\,#2\enspace No.\,\bpt@fixminus{#3}}%
+  {\footnotesize Vol.\,\ifstrequal{#2}{auto}{\BPTvolume{#3}}{#2}\enspace No.\,\bpt@fixminus{#3}}%
   \hfill{\footnotesize\scshape #4}%
   \hfill{\footnotesize Price:~#5}\par
   \vspace{2pt}%

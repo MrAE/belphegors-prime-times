@@ -55,6 +55,20 @@ make site            # build published issues and regenerate docs/
 
 The newest issue is chosen by folder number, not file timestamp.
 
+## Numbering
+
+Issues are numbered −1, −2, −3, … (the folder is `issues/001`, `issues/002`, …). The
+volume changes whenever the absolute value of the issue number is prime, and the volume
+label is the largest prime not exceeding it (1 for issue −1). So the volumes run
+1, 2, 3, 5, 7, 11, 13, …:
+
+| Issues | −1 | −2 | −3, −4 | −5, −6 | −7 … −10 | −11, −12 | −13 … −16 |
+|---|---|---|---|---|---|---|---|
+| Volume | 1 | 2 | 3 | 5 | 7 | 11 | 13 |
+
+In the `.tex`, write `\BPTmasthead[date]{auto}{-N}{display date}{price}` and the volume is
+worked out for you. The tagline under the title rotates with the issue number.
+
 ## Anatomy of an issue
 
 Issues use the macros in `style/bpt-style.sty`:

@@ -14,8 +14,8 @@
       "display_date": "Saturday, 26 December 2026",
       "headline": "Riemann Hypothesis Proved After 167 Years; Humans Request Extension",
       "blurb": "Seventeen million lines of Lean compile cleanly, and nobody has read them. Plus: Fermat's margin, a musical interlude, and a figure that has nothing to do with anything.",
-      "pdf": "issues/001/belphegor-prime-times-001.pdf",
-      "print": "issues/001/belphegor-prime-times-001-print.pdf",
+      "pdf": "issues/001/belphegors-prime-times-001.pdf",
+      "print": "issues/001/belphegors-prime-times-001-print.pdf",
       "sources": [
         {
           "title": "Alpöge's proof of the Riemann hypothesis (Wikipedia)",
@@ -27,6 +27,44 @@
         }
       ],
       "draft": false
+    },
+    {
+      "id": "002",
+      "label": "Vol. 2, No. −2",
+      "date": "2027-01-01",
+      "display_date": "Friday, 1 January 2027",
+      "headline": "Curves Guaranteed Four Vertices; AI Governance Guarantees Nothing",
+      "blurb": "A geometric certainty, a geopolitical triangle, and a trolley nobody is steering. (Placeholder date.)",
+      "pdf": "issues/002/belphegors-prime-times-002.pdf",
+      "print": "issues/002/belphegors-prime-times-002-print.pdf",
+      "sources": [
+        {
+          "title": "Petrunin & Zamora Barrera, Moon in a puddle and the four-vertex theorem (arXiv:2107.08455)",
+          "url": "https://arxiv.org/abs/2107.08455"
+        },
+        {
+          "title": "McCulloh, Interoperability, Not Uniformity: NATO's AI Governance Fix",
+          "url": "https://journals.sagepub.com/doi/abs/10.3233/NHSDP260034"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "003",
+      "label": "Vol. 3, No. −3",
+      "date": "2027-03-14",
+      "display_date": "Sunday, 14 March 2027",
+      "headline": "Statistician Sorts America Into Three Clusters; Football Teams Uninformative",
+      "blurb": "A new Bayesian sampler infers how many groups there are, and which group you are in. (Placeholder date.)",
+      "pdf": "issues/003/belphegors-prime-times-003.pdf",
+      "print": "issues/003/belphegors-prime-times-003-print.pdf",
+      "sources": [
+        {
+          "title": "Newman, Fast sampling and model selection for Bayesian mixture models",
+          "url": "https://doi.org/10.1007/s11222-025-10753-0"
+        }
+      ],
+      "draft": true
     }
   ]
 }
