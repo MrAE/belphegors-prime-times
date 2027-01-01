@@ -2,14 +2,18 @@
 """build-site.py -- regenerate docs/index.html for Belphegor's Prime Times.
 
 Reads docs/issues.json, copies each issue's PDFs into docs/issues/<id>/,
-renders a cover thumbnail (page 1) with pdftoppm if missing or out of date,
-and writes a static, JavaScript-free docs/index.html with the newest issue
-first.  Standard library only; needs poppler's `pdftoppm` for covers.
+renders a cover thumbnail (page 1) if missing or out of date, and writes a
+static, JavaScript-free docs/index.html with the newest issue first.
+Standard library only.  Covers are rendered with the first of these that is
+installed: poppler's `pdftoppm`, PyMuPDF (`pip install pymupdf`), MuPDF's
+`mutool`, Ghostscript (`gs`), or ImageMagick (`magick`).  If none is found the
+existing cover.jpg is kept, or the issue is listed without a cover image.
 
 Usage:  python3 build-site.py            (run from the repo root)
 Issues marked  "draft": true  are skipped.
 """
 import html, json, shutil, subprocess, sys
+from shutil import which
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -34,15 +38,48 @@ def cover(issue):
     pdf = out / Path(issue["pdf"]).name
     jpg = out / "cover.jpg"
     if not jpg.exists() or jpg.stat().st_mtime < pdf.stat().st_mtime:
+        if not render_cover(pdf, jpg):
+            print(f"warning: no PDF renderer found; cover for issue {issue['id']} "
+                  "not (re)made. Install poppler (pdftoppm) or `pip install pymupdf`.",
+                  file=sys.stderr)
+    return f"issues/{issue['id']}/cover.jpg" if jpg.exists() else None
+
+
+def render_cover(pdf, jpg):
+    """Render page 1 of pdf to jpg (about 90 dpi).  Returns True on success."""
+    if which("pdftoppm"):
         subprocess.run(["pdftoppm", "-jpeg", "-jpegopt", "quality=82", "-r", "90",
                         "-f", "1", "-l", "1", "-singlefile", str(pdf),
-                        str(out / "cover")], check=True)
-    return f"issues/{issue['id']}/cover.jpg"
+                        str(jpg.with_suffix(""))], check=True)
+        return True
+    try:
+        import fitz                                    # PyMuPDF
+        with fitz.open(pdf) as doc:
+            doc[0].get_pixmap(dpi=90).save(str(jpg), jpg_quality=82)
+        return True
+    except ImportError:
+        pass
+    if which("mutool"):
+        subprocess.run(["mutool", "draw", "-r", "90", "-o", str(jpg), str(pdf), "1"], check=True)
+        return True
+    if which("gs"):
+        subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dFirstPage=1", "-dLastPage=1",
+                        "-sDEVICE=jpeg", "-dJPEGQ=82", "-r90", f"-sOutputFile={jpg}", str(pdf)],
+                       check=True)
+        return True
+    if which("magick"):
+        subprocess.run(["magick", "-density", "90", f"{pdf}[0]", "-quality", "82", str(jpg)],
+                       check=True)
+        return True
+    return False
 
 
 def card(issue, n):
     c = cover(issue)
     iid = issue["id"]
+    img = (f'''<img src="{c}" width="360" height="466" loading="lazy"
+             alt="First page of {esc(issue["label"])}, dated {esc(issue["display_date"])}">'''
+           if c else "")
     links = [f'<a class="btn" href="issues/{iid}/{esc(Path(issue["pdf"]).name)}">Read the issue (PDF)</a>']
     if issue.get("print"):
         links.append(f'<a class="btn ghost" href="issues/{iid}/{esc(Path(issue["print"]).name)}">'
@@ -54,8 +91,7 @@ def card(issue, n):
     return f"""
     <article class="issue">
       <a class="cover" href="issues/{iid}/{esc(Path(issue["pdf"]).name)}">
-        <img src="{c}" width="360" height="466" loading="lazy"
-             alt="First page of {esc(issue["label"])}, dated {esc(issue["display_date"])}">
+        {img}
       </a>
       <div class="meta">
         <p class="kicker">{latest}{esc(issue["label"])} &middot; {esc(issue["display_date"])}</p>
@@ -103,8 +139,9 @@ page = f"""<!doctype html>
     <p>I know this is hard to tell from the outside. So here is the rule:
     <strong>if it is not clearly tied to a cited source, assume it is
     fiction.</strong> Every issue ends with a <em>What&rsquo;s Real in This
-    Issue?</em> box that says which parts are real, which are partly real, and
-    which are mine, with QR codes to the real sources.</p>
+    Issue?</em> box that says which parts are real, which are real but spun, and
+    which are mine, with QR codes to the real sources. Each piece also wears a
+    small square by its byline: the more ink, the more real.</p>
     <p>This is not peer-reviewed and not a news source. Do not cite it, and do not
     repeat anything from it without checking the original. Confused about what is
     real, found a mistake, or think a made-up name describes you? Ask the editor,

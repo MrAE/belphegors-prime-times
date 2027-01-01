@@ -112,3 +112,7 @@ box, since it is what tells readers which parts are fiction.
 ## Editor
 
 Questions, corrections and confusion: **MrÆ**.
+
+## Reading the swatches
+
+Each piece carries a small square at the right end of its byline, after the source. Ink density tracks truth: solid means real, vertical hatch means a real core under satirical framing, horizontal hatch means invented news on a real hook, and empty means invented. The "What's Real in This Issue?" box repeats the legend and lists the sources.
